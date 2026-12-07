@@ -24,7 +24,7 @@ from analytics import (
 
 st.set_page_config(
     page_title="Profitability Studio",
-    page_icon="",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -60,10 +60,15 @@ def _inject_ios_styles() -> None:
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Hide Streamlit's top colored bar for a clean iOS header */
+        div[data-testid="stDecoration"] {
+            display: none;
+        }
+
         .block-container {
-            padding-top: 2rem;
+            padding-top: 1.8rem;
             padding-bottom: 3rem;
-            max-width: 1320px;
+            max-width: 1280px;
         }
 
         /* Sidebar */
@@ -352,14 +357,16 @@ def _apply_sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
 def _render_overview_tab(df: pd.DataFrame) -> None:
     kpis = compute_kpis(df)
 
-    c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Gross Sales", _format_inr(kpis["gross_sales"]))
-    c2.metric("Realized Revenue", _format_inr(kpis["realized_revenue"]))
-    c3.metric("Contribution Profit", _format_inr(kpis["contribution_profit"]))
-    c4.metric("Profit Margin", f"{kpis['profit_margin_realized_pct']:.2f}%")
-    c5.metric("Return Rate", f"{kpis['return_rate_pct']:.2f}%")
+    r1c1, r1c2, r1c3 = st.columns(3)
+    r1c1.metric("Gross Sales", _format_inr(kpis["gross_sales"]))
+    r1c2.metric("Realized Net Revenue", _format_inr(kpis["realized_revenue"]))
+    r1c3.metric("Contribution Profit", _format_inr(kpis["contribution_profit"]))
+
+    r2c1, r2c2, r2c3 = st.columns(3)
+    r2c1.metric("Profit Margin (Realized)", f"{kpis['profit_margin_realized_pct']:.2f}%")
+    r2c2.metric("Return Rate", f"{kpis['return_rate_pct']:.2f}%")
     rating_str = f"{kpis['avg_rating']:.2f} / 5" if pd.notna(kpis["avg_rating"]) else "N/A"
-    c6.metric("Customer Rating", rating_str, f"{kpis['late_delivery_rate_pct']:.1f}% late")
+    r2c3.metric("Customer Rating", rating_str, f"{kpis['late_delivery_rate_pct']:.1f}% late")
 
     with st.expander("Financial Definitions & Mathematical Reconciliation", expanded=False):
         st.markdown(

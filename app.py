@@ -23,10 +23,209 @@ from analytics import (
 )
 
 st.set_page_config(
-    page_title="E-Commerce Profitability Decision Support",
-    page_icon="📊",
+    page_title="Profitability Studio",
+    page_icon="",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
+
+IOS_BLUE = "#007AFF"
+IOS_GREEN = "#34C759"
+IOS_RED = "#FF3B30"
+IOS_ORANGE = "#FF9500"
+IOS_INDIGO = "#5856D6"
+IOS_TEAL = "#30B0C7"
+IOS_INK = "#1D1D1F"
+IOS_MUTED = "#6E6E73"
+
+
+def _inject_ios_styles() -> None:
+    """Inject clean Apple / iOS-inspired CSS styling."""
+    st.markdown(
+        """
+        <style>
+        :root {
+            --ios-bg: #F5F5F7;
+            --ios-card: #FFFFFF;
+            --ios-ink: #1D1D1F;
+            --ios-muted: #6E6E73;
+            --ios-blue: #007AFF;
+            --ios-border: rgba(0, 0, 0, 0.06);
+        }
+
+        html, body, [class*="css"], .stApp {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            color: var(--ios-ink);
+            background-color: var(--ios-bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+            max-width: 1320px;
+        }
+
+        /* Sidebar */
+        section[data-testid="stSidebar"] {
+            background-color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--ios-border);
+        }
+
+        /* Headings */
+        h1 {
+            font-weight: 700 !important;
+            letter-spacing: -0.028em !important;
+            color: var(--ios-ink) !important;
+            font-size: 2.05rem !important;
+        }
+        h2, h3 {
+            font-weight: 600 !important;
+            letter-spacing: -0.02em !important;
+            color: var(--ios-ink) !important;
+        }
+
+        /* iOS Card look for metrics */
+        div[data-testid="stMetric"] {
+            background-color: var(--ios-card);
+            border: 1px solid var(--ios-border);
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        div[data-testid="stMetric"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        div[data-testid="stMetricLabel"] {
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            color: var(--ios-muted) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.55rem !important;
+            font-weight: 700 !important;
+            color: var(--ios-ink) !important;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        /* iOS Segmented Control style for tabs */
+        div[data-baseweb="tab-list"] {
+            background-color: rgba(118, 118, 128, 0.12);
+            padding: 4px;
+            border-radius: 14px;
+            gap: 4px;
+            border-bottom: none !important;
+        }
+        button[data-baseweb="tab"] {
+            border-radius: 10px !important;
+            padding: 8px 16px !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            color: var(--ios-muted) !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        button[data-baseweb="tab"][aria-selected="true"] {
+            background-color: #FFFFFF !important;
+            color: var(--ios-ink) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+        }
+        div[data-baseweb="tab-highlight"] {
+            display: none !important;
+        }
+
+        /* Alerts, Expanders, Dataframes, Charts */
+        div[data-testid="stAlert"] {
+            border-radius: 16px !important;
+            border: 1px solid var(--ios-border) !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+        }
+        details[data-testid="stExpander"] {
+            background-color: var(--ios-card);
+            border: 1px solid var(--ios-border) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.025);
+        }
+        div[data-testid="stPlotlyChart"], div[data-testid="stDataFrame"] {
+            background-color: var(--ios-card);
+            border: 1px solid var(--ios-border);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Insight cards */
+        .ios-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
+        }
+        .ios-card-title {
+            font-size: 1.0rem;
+            font-weight: 600;
+            color: #1D1D1F;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .ios-card-body {
+            font-size: 0.92rem;
+            color: #48484A;
+            line-height: 1.5;
+        }
+        .ios-pill {
+            display: inline-block;
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _style_plotly(fig: go.Figure, height: int = 380) -> go.Figure:
+    """Apply clean Apple-inspired layout defaults to Plotly figures."""
+    fig.update_layout(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="-apple-system, BlinkMacSystemFont, SF Pro Text, Helvetica Neue, sans-serif",
+            color=IOS_INK,
+            size=12,
+        ),
+        title_font=dict(size=15, color=IOS_INK),
+        margin=dict(l=12, r=12, t=42, b=12),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            title_text="",
+        ),
+    )
+    fig.update_xaxes(showgrid=False, linecolor="rgba(0,0,0,0.08)", tickfont=dict(color=IOS_MUTED))
+    fig.update_yaxes(
+        gridcolor="rgba(0,0,0,0.05)",
+        zerolinecolor="rgba(0,0,0,0.12)",
+        tickfont=dict(color=IOS_MUTED),
+    )
+    return fig
 
 
 def _clear_session_data() -> None:
@@ -40,15 +239,30 @@ def _format_inr(value: float) -> str:
 
 
 def _render_upload_screen() -> None:
-    st.title("E-Commerce Profitability Decision-Support Studio")
+    st.markdown('<span class="ios-pill">Session-Only • In-Memory Analytics</span>', unsafe_allow_html=True)
+    st.title("Profitability Studio")
+    st.markdown(
+        '<p style="color:#6E6E73;font-size:1.05rem;margin-top:-8px;margin-bottom:20px;">'
+        "Executive decision-support for e-commerce margins, returns, delivery performance, and scenario planning."
+        "</p>",
+        unsafe_allow_html=True,
+    )
     st.warning(
         "Privacy Notice: This is a public classroom application. "
         "Do not upload confidential, proprietary, or personal customer data."
     )
-    st.info(
-        "Upload a compatible e-commerce orders CSV file using the uploader in the sidebar "
-        "(or below) to begin. All uploaded data is processed strictly in server memory for "
-        "your current session only and is never saved to disk or shared across sessions."
+    st.markdown(
+        """
+        <div class="ios-card">
+            <div class="ios-card-title">Upload an Orders CSV to Begin</div>
+            <div class="ios-card-body">
+                Use <strong>Upload Orders CSV</strong> in the left sidebar to analyze any compatible dataset.
+                Your file is processed strictly in server memory for this session only and is never written to disk,
+                logged, or shared across users.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
     with st.expander("Expected CSV Columns", expanded=False):
         st.write(", ".join(f"`{col}`" for col in REQUIRED_COLUMNS))
@@ -81,7 +295,8 @@ def _handle_upload(uploaded_file) -> tuple[pd.DataFrame, object] | None:
 
 
 def _apply_sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
-    st.sidebar.header("Segment Filters")
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("Segment Filters")
 
     min_date = df["Order_Date"].min().date()
     max_date = df["Order_Date"].max().date()
@@ -139,12 +354,12 @@ def _render_overview_tab(df: pd.DataFrame) -> None:
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
     c1.metric("Gross Sales", _format_inr(kpis["gross_sales"]))
-    c2.metric("Realized Net Revenue", _format_inr(kpis["realized_revenue"]))
+    c2.metric("Realized Revenue", _format_inr(kpis["realized_revenue"]))
     c3.metric("Contribution Profit", _format_inr(kpis["contribution_profit"]))
-    c4.metric("Profit Margin (Realized)", f"{kpis['profit_margin_realized_pct']:.2f}%")
+    c4.metric("Profit Margin", f"{kpis['profit_margin_realized_pct']:.2f}%")
     c5.metric("Return Rate", f"{kpis['return_rate_pct']:.2f}%")
     rating_str = f"{kpis['avg_rating']:.2f} / 5" if pd.notna(kpis["avg_rating"]) else "N/A"
-    c6.metric("Avg Customer Rating", rating_str, f"{kpis['late_delivery_rate_pct']:.1f}% late")
+    c6.metric("Customer Rating", rating_str, f"{kpis['late_delivery_rate_pct']:.1f}% late")
 
     with st.expander("Financial Definitions & Mathematical Reconciliation", expanded=False):
         st.markdown(
@@ -162,7 +377,6 @@ def _render_overview_tab(df: pd.DataFrame) -> None:
 
     col_left, col_right = st.columns([1.15, 1.0])
     with col_left:
-        st.subheader("Profitability Reconciliation Waterfall")
         wf = go.Figure(
             go.Waterfall(
                 orientation="v",
@@ -181,12 +395,12 @@ def _render_overview_tab(df: pd.DataFrame) -> None:
                     "Gross Sales",
                     "Discounts",
                     "Billed Net",
-                    "Refunded Returns",
+                    "Refunded",
                     "Realized Rev",
                     "COGS",
-                    "Delivery Cost",
-                    "Return Handling",
-                    "Contribution Profit",
+                    "Delivery",
+                    "Return Cost",
+                    "Profit",
                 ],
                 y=[
                     kpis["gross_sales"],
@@ -199,14 +413,16 @@ def _render_overview_tab(df: pd.DataFrame) -> None:
                     -kpis["return_handling_cost"],
                     0,
                 ],
-                connector={"line": {"color": "rgb(120, 120, 120)"}},
+                increasing={"marker": {"color": IOS_GREEN}},
+                decreasing={"marker": {"color": IOS_RED}},
+                totals={"marker": {"color": IOS_BLUE}},
+                connector={"line": {"color": "rgba(0,0,0,0.15)"}},
             )
         )
-        wf.update_layout(height=400, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(wf, use_container_width=True)
+        wf.update_layout(title="Profitability Reconciliation Waterfall")
+        st.plotly_chart(_style_plotly(wf, height=400), use_container_width=True, config={"displayModeBar": False})
 
     with col_right:
-        st.subheader("Daily Realized Revenue vs Contribution Profit")
         daily = (
             df.groupby(df["Order_Date"].dt.date)
             .agg(
@@ -220,15 +436,26 @@ def _render_overview_tab(df: pd.DataFrame) -> None:
             daily,
             x="Date",
             y=["Realized_Revenue_INR", "Contribution_Profit_INR"],
-            labels={"value": "INR (₹)", "variable": "Metric"},
+            color_discrete_sequence=[IOS_BLUE, IOS_GREEN],
+            title="Daily Realized Revenue vs Contribution Profit",
+            labels={"value": "INR (₹)", "variable": ""},
         )
-        fig_daily.update_layout(height=400, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_daily, use_container_width=True)
+        st.plotly_chart(_style_plotly(fig_daily, height=400), use_container_width=True, config={"displayModeBar": False})
 
     st.subheader("Management Insights")
     insights = generate_management_insights(df)
-    for item in insights:
-        st.markdown(f"**{item['title']}**  \n{item['detail']}")
+    cols = st.columns(2)
+    for idx, item in enumerate(insights):
+        with cols[idx % 2]:
+            st.markdown(
+                f"""
+                <div class="ios-card">
+                    <div class="ios-card-title">{item['title']}</div>
+                    <div class="ios-card-body">{item['detail']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
 
 def _render_diagnostics_tab(df: pd.DataFrame) -> None:
@@ -246,12 +473,11 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
             x=dim,
             y="Contribution_Profit_INR",
             color="Profit_Margin_Pct",
-            color_continuous_scale="RdYlGn",
+            color_continuous_scale=[[0, IOS_RED], [0.5, IOS_ORANGE], [1, IOS_GREEN]],
             title=f"Contribution Profit & Margin by {dim}",
             labels={"Contribution_Profit_INR": "Contribution Profit (₹)", "Profit_Margin_Pct": "Margin (%)"},
         )
-        fig_bar.update_layout(height=380, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_bar, use_container_width=True)
+        st.plotly_chart(_style_plotly(fig_bar, height=380), use_container_width=True, config={"displayModeBar": False})
 
     with c2:
         fig_scat = px.scatter(
@@ -261,8 +487,8 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
             size="Realized_Revenue_INR",
             color="Avg_Discount_Pct",
             text=dim,
-            color_continuous_scale="OrRd",
-            title=f"Margin vs Return Rate by {dim} (Bubble = Realized Revenue)",
+            color_continuous_scale=[[0, IOS_BLUE], [0.5, IOS_ORANGE], [1, IOS_RED]],
+            title=f"Margin vs Return Rate by {dim}",
             labels={
                 "Return_Rate_Pct": "Return Rate (%)",
                 "Profit_Margin_Pct": "Profit Margin (%)",
@@ -270,8 +496,7 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
             },
         )
         fig_scat.update_traces(textposition="top center")
-        fig_scat.update_layout(height=380, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_scat, use_container_width=True)
+        st.plotly_chart(_style_plotly(fig_scat, height=380), use_container_width=True, config={"displayModeBar": False})
 
     st.dataframe(
         summary.style.format(
@@ -292,10 +517,8 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
         use_container_width=True,
     )
 
-    st.divider()
     d1, d2 = st.columns(2)
     with d1:
-        st.subheader("Discount Tier vs Profit Margin")
         bins = [-0.01, 10, 20, 30, 40, 100]
         labels = ["0–10%", "10–20%", "20–30%", "30–40%", ">40%"]
         temp = df.copy()
@@ -320,14 +543,13 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
             x="Discount_Tier",
             y="Margin_Pct",
             color="Return_Rate_Pct",
-            color_continuous_scale="Reds",
+            color_continuous_scale=[[0, IOS_BLUE], [1, IOS_RED]],
+            title="Discount Tier vs Profit Margin",
             labels={"Margin_Pct": "Profit Margin (%)", "Discount_Tier": "Discount Tier"},
         )
-        fig_tier.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_tier, use_container_width=True)
+        st.plotly_chart(_style_plotly(fig_tier, height=340), use_container_width=True, config={"displayModeBar": False})
 
     with d2:
-        st.subheader("Delivery SLA & Return Reasons")
         sla_df = (
             df.assign(Delivery_Status=np.where(df["Is_Late"], "Late", "On-Time"))
             .groupby("Delivery_Status")
@@ -344,18 +566,19 @@ def _render_diagnostics_tab(df: pd.DataFrame) -> None:
             y="Return_Rate_Pct",
             text=sla_df["Return_Rate_Pct"].map(lambda v: f"{v:.1f}%"),
             color="Delivery_Status",
+            color_discrete_map={"Late": IOS_RED, "On-Time": IOS_GREEN},
+            title="Delivery SLA vs Return Rate",
             labels={"Return_Rate_Pct": "Return Rate (%)"},
         )
-        fig_sla.update_layout(height=340, showlegend=False, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_sla, use_container_width=True)
+        fig_sla.update_layout(showlegend=False)
+        st.plotly_chart(_style_plotly(fig_sla, height=340), use_container_width=True, config={"displayModeBar": False})
 
 
 def _render_scenario_tab(df: pd.DataFrame) -> None:
     st.info(
         "Scenario & Goal-Seeking Disclaimer: Projections below are hypothetical estimates "
         "computed from your selected levers without double-counting. Historical associations "
-        "(such as discount levels and return rates) are not assumed to be causal, and "
-        "projected gains are not guaranteed."
+        "are not assumed to be causal, and projected gains are not guaranteed."
     )
 
     s1, s2 = st.columns(2)
@@ -446,11 +669,11 @@ def _render_scenario_tab(df: pd.DataFrame) -> None:
         y="INR",
         color="Case",
         barmode="group",
+        color_discrete_map={"Actual Baseline": "#AEAEB2", "Hypothetical Scenario": IOS_BLUE},
+        title="Baseline vs Scenario Financial Comparison",
     )
-    fig_comp.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10))
-    st.plotly_chart(fig_comp, use_container_width=True)
+    st.plotly_chart(_style_plotly(fig_comp, height=340), use_container_width=True, config={"displayModeBar": False})
 
-    st.divider()
     st.subheader("Goal-Seeking Analysis")
     g1, g2 = st.columns(2)
     goal_metric_label = g1.radio(
@@ -464,7 +687,11 @@ def _render_scenario_tab(df: pd.DataFrame) -> None:
         if goal_metric == "profit"
         else round(base["profit_margin_realized_pct"] + 5.0, 1)
     )
-    target_val = g2.number_input("Target Value", value=float(default_target), step=1000.0 if goal_metric == "profit" else 0.5)
+    target_val = g2.number_input(
+        "Target Value",
+        value=float(default_target),
+        step=1000.0 if goal_metric == "profit" else 0.5,
+    )
 
     with st.expander("Intervention Limits for Goal-Seeking", expanded=False):
         b1, b2, b3, b4, b5 = st.columns(5)
@@ -569,17 +796,26 @@ def _render_actions_tab(df: pd.DataFrame, report) -> None:
     st.subheader("Data Quality & Reconciliation Audit")
     st.markdown(
         f"""
-        - **Rows Loaded**: {report.raw_rows:,} | **Clean Rows Analyzed**: {report.clean_rows:,}
-        - **Duplicates Removed**: {report.duplicates_removed:,} | **Invalid Dates Dropped**: {report.invalid_dates_dropped:,}
-        - **City Aliases Normalized** (e.g., Bangalore → Bengaluru): {report.city_aliases_normalized:,}
-        - **Missing Customer Ratings** (excluded from rating average): {report.missing_ratings:,}
-        - **Max Profit Reconciliation Difference** (`Contribution_Profit_INR` vs formula): ₹{report.max_profit_reconciliation_diff:.6f}
-        """
+        <div class="ios-card">
+            <div class="ios-card-body">
+                <strong>Rows Loaded:</strong> {report.raw_rows:,} &nbsp;|&nbsp;
+                <strong>Clean Rows Analyzed:</strong> {report.clean_rows:,}<br>
+                <strong>Duplicates Removed:</strong> {report.duplicates_removed:,} &nbsp;|&nbsp;
+                <strong>Invalid Dates Dropped:</strong> {report.invalid_dates_dropped:,}<br>
+                <strong>City Aliases Normalized:</strong> {report.city_aliases_normalized:,} &nbsp;|&nbsp;
+                <strong>Missing Ratings:</strong> {report.missing_ratings:,}<br>
+                <strong>Max Profit Reconciliation Diff:</strong> ₹{report.max_profit_reconciliation_diff:.6f}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 
 def main() -> None:
-    st.sidebar.title("Data Upload")
+    _inject_ios_styles()
+
+    st.sidebar.title("Profitability Studio")
     st.sidebar.caption(
         "Public classroom app: do not upload confidential or personal data."
     )
@@ -597,7 +833,7 @@ def main() -> None:
     df, report = loaded
     filtered_df = _apply_sidebar_filters(df)
 
-    st.title("E-Commerce Profitability Decision-Support Dashboard")
+    st.title("Profitability Studio")
     st.caption(
         f"Showing **{len(filtered_df):,}** of **{len(df):,}** cleaned orders "
         f"({df['Order_Date'].min().date()} to {df['Order_Date'].max().date()})."
@@ -609,10 +845,10 @@ def main() -> None:
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "Executive Overview & Insights",
-            "Segment & Driver Diagnostics",
-            "What-If & Goal-Seeking",
-            "Action Plan & Data Quality",
+            "Overview & Insights",
+            "Segment Diagnostics",
+            "What-If & Goal-Seek",
+            "Action Plan & Audit",
         ]
     )
     with tab1:
